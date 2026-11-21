@@ -34,5 +34,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   sniStatus:       ()   => ipcRenderer.invoke('sni-status'),
   sniRestart:      ()   => ipcRenderer.invoke('sni-restart'),
   sniSetAutoStart: (on) => ipcRenderer.invoke('sni-set-autostart', on),
+  debugLog:        (line) => ipcRenderer.send('debug-log', line),   // temporary, v1.1.23
   isElectron:   true,
 });
