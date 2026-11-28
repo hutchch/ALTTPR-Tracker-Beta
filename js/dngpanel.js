@@ -26,7 +26,7 @@
 
 // Bumped with every change to this file. The map's gear menu shows it, so a
 // stale packaged build can be spotted without guessing (Chris, Sep 2026).
-window.DNGPANEL_BUILD = '1131e';
+window.DNGPANEL_BUILD = '1131f';
 
 // Door Shuffle (launcher → Other Settings): 'none', 'basic' or 'crossed'.
 // Basic shuffles the rooms inside each dungeon; Crossed mixes rooms between
@@ -1638,6 +1638,43 @@ Object.keys(LOC_RULES.tr).forEach(function (n) {
     return (TR_RANK[back] < TR_RANK[front]) ? back : front;
   };
 });
+
+// Entrance shuffle: Turtle Rock's other doors, once their labels are on the map
+// (Chris, Nov 2026). Without the Cane of Somaria the front of TR can't be
+// crossed (the map shows TR red then), so only these side doors count; with the
+// cane, each line takes whichever of its door route and the front rule is better:
+//   "TR"   (laser bridge door): the four Eye Bridge chests, nothing needed.
+//   "TR E" (east ledge door):   Big Chest and Crystaroller Room with the big key
+//                               and the hookshot or the Cane of Somaria.
+// Strict about labels: with none to read (the item tracker), no route is granted.
+function trDoorLabeled(code) {
+  var labels = window._entLabels;
+  if (!labels) return false;
+  for (var k in labels) if (labels[k] === code) return true;
+  return false;
+}
+function trEastLedge(c) {
+  return (c.bigkey && (c.item('hookshot') || c.item('somaria'))) ? 'available' : 'unavail';
+}
+var TR_ES_DOORS = {
+  'Eye Bridge - Top Left':     ['TR', trBackFree],
+  'Eye Bridge - Top Right':    ['TR', trBackFree],
+  'Eye Bridge - Bottom Left':  ['TR', trBackFree],
+  'Eye Bridge - Bottom Right': ['TR', trBackFree],
+  'Big Chest':                 ['TR E', trEastLedge],
+  'Crystaroller Room':         ['TR E', trEastLedge]
+};
+Object.keys(LOC_RULES.tr).forEach(function (n) {
+  var inner = LOC_RULES.tr[n];
+  LOC_RULES.tr[n] = function (c) {
+    if (!swEntShuffle()) return inner(c);
+    var d = TR_ES_DOORS[n];
+    var door = (d && trDoorLabeled(d[0])) ? d[1](c) : 'unavail';
+    var front = c.item('somaria') ? inner(c) : 'unavail';
+    return (TR_RANK[door] < TR_RANK[front]) ? door : front;
+  };
+});
+window.trDoorLabeled = trDoorLabeled;
 
 // Skull Woods is several entrances, and under entrance shuffle each section of
 // the card opens only once the entrance label that leads there has been placed
