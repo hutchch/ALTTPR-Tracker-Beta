@@ -126,23 +126,7 @@ let previousSRAM = null;
 // Bumped with every change to this file, relayed in the broadcast snapshot so
 // the map's gear menu can show which build the ITEM TRACKER is running — the
 // two windows are packaged together but reload independently.
-window.ITEMS_BUILD = '1163k';
-
-// ── Item-count debug log (temporary, v1.1.23) ─────────────────────────────
-// One line per dungeon state change, appended to Documents/ALTTPR-Tracker-debug.log
-// through main.js's 'debug-log' IPC. Off by default; turn it on in the item
-// tracker's dev tools with localStorage.setItem('alttp-debug-log','yes')
-// (removeItem to turn it off again). Nothing is written while it's off.
-function dbgLog(line) {
-    try {
-        if (localStorage.getItem('alttp-debug-log') !== 'yes') return;
-        if (!window.electronAPI || !window.electronAPI.debugLog) return;
-        var t = new Date(), pad = function (n, w) { return String(n).padStart(w || 2, '0'); };
-        var ts = pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds()) + '.' + pad(t.getMilliseconds(), 3);
-        window.electronAPI.debugLog(ts + ' ' + line);
-    } catch (e) {}
-}
-window.dbgLog = dbgLog;
+window.ITEMS_BUILD = '1164k';
 let _bombClearTimer = null; // debounce: only clear bombs after sustained 0 reading
 
 const items = {
@@ -4018,31 +4002,6 @@ function processRoomData(data) {
             else if (!_release && dungeon._keysSeen === _subSeen) items = Math.max(items, dungeon.itemCount || 0);
             dungeon._keysSeen = _subSeen;
 
-            // Debug log: one line whenever anything that feeds the count moves.
-            // locs = each entry of dungeon.locations, 1 if its bit is set, in order.
-            // floor = the raw torch/basement room byte (DP, ToH, GT) in hex.
-            try {
-                var _locs = dungeon.locations.map(function (l) {
-                    return (l[0] < data.length && (data[l[0]] & l[1])) ? '1' : '0';
-                }).join('');
-                var _fl = dungeon.locations.filter(function (l) { return l[1] === 0x04; })
-                    .map(function (l) { return l[0] < data.length ? data[l[0]].toString(16).padStart(2, '0') : '--'; }).join(',');
-                var _sig = [_locs, _fl, _seedChecks, chestsOpened, dungeon.mapState, dungeon.compassState,
-                            dungeon.bigkeyState, dungeon.smallKeyMax || 0, dungeon.smallKeyCount || 0,
-                            items, dungeon._holdUntil ? 1 : 0, dungeon.prizeState].join('|');
-                if (_sig !== dungeon._dbgSig) {
-                    dungeon._dbgSig = _sig;
-                    dbgLog(dungeon.name + ' locs=' + _locs + (_fl ? ' floor=' + _fl : '') +
-                        (_seedChecks !== null ? ' seedChecks=' + _seedChecks : '') +
-                        ' chests=' + chestsOpened + '/' + dungeon.maxChests + ' chestRise=' + _chestRise +
-                        ' map=' + dungeon.mapState + ' cmp=' + dungeon.compassState + ' bk=' + dungeon.bigkeyState +
-                        ' keysMax=' + (dungeon.smallKeyMax || 0) + ' keysNow=' + (dungeon.smallKeyCount || 0) +
-                        ' keyRise=' + _keyRise + ' hold=' + (dungeon._holdUntil ? 1 : 0) + ' release=' + (_release ? 1 : 0) +
-                        ' items=' + items + ' was=' + (dungeon.itemCount || 0) + '/' + dungeon.maxItems +
-                        ' di=' + ['map','compass','bigkey','smallkey'].filter(function (f) { return diFlags[f]; }).join(','));
-                }
-            } catch (e) {}
-
             // Update if changed
             if (items !== dungeon.itemCount) {
                 dungeons[key].itemCount = items;
@@ -4811,8 +4770,6 @@ function resetItemTracker() {
     });
 
     // Reset all dungeon states
-    dbgLog('---- New Game / reset (items.js ' + window.ITEMS_BUILD + ') ----');
-    Object.keys(dungeons).forEach(function (k) { dungeons[k]._dbgSig = null; });
     const _ksMode = window.dungeonItemsMode();
     const _isShuffled = ['keysanity','mapcompass','mapcompasskeys','other'].includes(_ksMode);
     Object.keys(dungeons).forEach(function(key) {

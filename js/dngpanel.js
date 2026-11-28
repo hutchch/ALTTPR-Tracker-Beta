@@ -26,7 +26,7 @@
 
 // Bumped with every change to this file. The map's gear menu shows it, so a
 // stale packaged build can be spotted without guessing (Chris, Sep 2026).
-window.DNGPANEL_BUILD = '1131a';
+window.DNGPANEL_BUILD = '1131e';
 
 // Door Shuffle (launcher → Other Settings): 'none', 'basic' or 'crossed'.
 // Basic shuffles the rooms inside each dungeon; Crossed mixes rooms between
@@ -777,7 +777,26 @@ function worseCls(a, b) {
 }
 
 // Is the dungeon reachable enough for a rule to raise a line above it?
-function dungeonReachable(baseCls) {
+// `dk`: Swamp Palace's marker is purple (out of logic) only for want of the
+// hammer, and only once the way in (flippers etc.) is met. The lines before the
+// hammer barrier (Entrance, Map Chest, the first pots) don't need it, and the
+// rest ask for it themselves through ham(), so SP's purple still lets the rules
+// speak (Chris, Nov 2026: Entrance and Map Chest read out of logic with flippers).
+// Swamp Palace without the hammer: is anything before the hammer barrier still
+// to collect? The map shows SP yellow while it is and purple (hookshot) or red
+// once it isn't (Chris, Nov 2026). The pot keys only count when locsFor lists
+// them, i.e. with key drop on. Done means collected OR skipped on the card
+// (dngLocDone): a skipped Entrance / Map Chest left SP yellow with every
+// remaining line out of logic (Chris, Nov 2026).
+var SP_FRONT = ['Entrance', 'Map Chest', 'Pot Row Pot Key', 'Trench 1 Pot Key'];
+window.spFrontLeft = function () {
+  return locsFor('sp').some(function (n) {
+    return SP_FRONT.indexOf(n) >= 0 && !window.dngLocDone('sp', n);
+  });
+};
+
+function dungeonReachable(baseCls, dk) {
+  if (dk === 'sp' && baseCls === 'ool') return true;
   return !baseCls || baseCls === 'available' || baseCls === 'possible';
 }
 
@@ -1410,8 +1429,11 @@ var LOC_RULES = {
       // Certain means BOTH keys found; one is still only possible (Chris,
       // Sep 2026, correcting the earlier "available from the first key").
       // One key is enough with the Cane of Somaria (Chris, Sep 2026).
-      if (!c.keydrop) res = (c.keys >= 2 || (c.keys >= 1 && c.item('somaria'))) ? 'available' : 'possible';
-      else if (!c.item('hammer')) res = 'unavail';
+      // The hammer is needed to drop down to Kholdstare, with or without key
+      // drop (Chris, Nov 2026: the non-key-drop branch showed the boss
+      // available without it).
+      if (!c.item('hammer')) res = 'unavail';
+      else if (!c.keydrop) res = (c.keys >= 2 || (c.keys >= 1 && c.item('somaria'))) ? 'available' : 'possible';
       // Key Drop. These counts are in "both halves on" terms — Ice Palace has
       // six then, and a seed running only one half credits the other, so a
       // pot-key-only seed reads held + 2 here. Chris's numbers (Sep 2026), in
@@ -2026,7 +2048,7 @@ function buildDungeonPanelHTML(key, titlePrefix, code) {
     var flagTable = DUNGEON_LOC_FLAGS[locKey] || {};
     var rules     = LOC_RULES[locKey] || {};
     var ctx       = ruleContext(dk, lineCls);
-    var reachable = dungeonReachable(lineCls);
+    var reachable = dungeonReachable(lineCls, locKey);
     var body      = '';
     var bossWord = null, bossCls = null;
     locs.forEach(function (n) {
@@ -2107,7 +2129,7 @@ window.dungeonCounts = function (key, force, allKeys, sec) {
   if (!locs.length) return null;
 
   var base      = (hostCall('status', key) || {}).cls || '';
-  var reachable = dungeonReachable(base);
+  var reachable = dungeonReachable(base, locKey);
   var rules     = LOC_RULES[locKey] || {};
   var ctx       = ruleContext(locKey, base);
   if (allKeys) {                                   // "what if I held them all"
@@ -2197,7 +2219,7 @@ window.dungeonLocClass = function (key, loc) {
   var res = rule(ruleContext(key, base));
   if (res === 'bossitem') res = 'unavail';
   if (!res) return base;
-  return dungeonReachable(base) ? res : worseCls(base, res);
+  return dungeonReachable(base, locKey) ? res : worseCls(base, res);
 };
 
 // ── Pot requirements ─────────────────────────────────────────────────────────
