@@ -1039,15 +1039,6 @@ ipcMain.on('launch', (event, opts) => {
 
 ipcMain.on('open-checklist', () => openCheckList());
 
-// Item-count debug log (temporary, v1.1.23): items.js sends one line per
-// dungeon state change; appended to Documents/ALTTPR-Tracker-debug.log.
-ipcMain.on('debug-log', (event, line) => {
-  try {
-    fs.appendFile(path.join(app.getPath('documents'), 'ALTTPR-Tracker-debug.log'),
-                  String(line) + '\n', () => {});
-  } catch (e) {}
-});
-
 ipcMain.handle('load-settings', () => store.get('settings', {}));
 
 // Persist a broadcast background image to disk (userData) and return a file://
