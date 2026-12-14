@@ -4557,7 +4557,9 @@ window._applyInvertedDungeons(_inverted);
       found.push('Lower East Dark Death Mountain');
       if (isInverted && found.indexOf('Inverted Lower East Dark Death Mountain') === -1) found.push('Inverted Lower East Dark Death Mountain');
     }
-    if (hasMirror && found.indexOf('Isolated East Dark Death Mountain Ledge') !== -1 &&
+    // Dark -> Light mirror steps (this one and the three below) are open-world only:
+    // in inverted the mirror goes Light -> Dark, never back (Chris, Dec 2026).
+    if (!isInverted && hasMirror && found.indexOf('Isolated East Dark Death Mountain Ledge') !== -1 &&
         found.indexOf('Upper East Death Mountain') === -1) {
       found.push('Upper East Death Mountain');
       if (isInverted && found.indexOf('Inverted Upper East Death Mountain') === -1) found.push('Inverted Upper East Death Mountain');
@@ -4603,7 +4605,11 @@ window._applyInvertedDungeons(_inverted);
     // UPPER West DM only (Tower of Hera peak area): mirroring from the TOP of LW DM
     // puts you directly in the main Upper Dark DM area (GT / Hookshot Cave level).
     // From there you can also walk down to the lower DW DM regions.
-    if (hasMirror && directFound.indexOf('Upper West Death Mountain') !== -1) {
+    // Inverted only: in an open world the mirror works in the Dark World and goes
+    // to the Light World, never the other way. Applied in open, a label on Tower
+    // of Hera chained Upper Dark DM -> (mirror back) Upper East DM, and Paradox
+    // Cave (Top) read reachable without the hammer (Chris, Dec 2026).
+    if (isInverted && hasMirror && directFound.indexOf('Upper West Death Mountain') !== -1) {
       if (found.indexOf('Upper Dark Death Mountain') === -1) {
         found.push('Upper Dark Death Mountain');
         if (isInverted && found.indexOf('Inverted Dark Death Mountain') === -1) found.push('Inverted Dark Death Mountain');
@@ -4637,14 +4643,14 @@ window._applyInvertedDungeons(_inverted);
     //
     // Lower East DW DM (Superbunny Cave area) → mirror → Lower East LW DM
     // (Paradox Cave Bottom/Middle, Spiral Cave Bottom, Hookshot Fairy).
-    if (hasMirror && found.indexOf('Lower East Dark Death Mountain') !== -1 &&
+    if (!isInverted && hasMirror && found.indexOf('Lower East Dark Death Mountain') !== -1 &&
         found.indexOf('Lower East Death Mountain') === -1) {
       found.push('Lower East Death Mountain');
       if (isInverted && found.indexOf('Inverted Lower East Death Mountain') === -1) found.push('Inverted Lower East Death Mountain');
     }
     // Lower West DW DM (Spike Cave / Dark Death Mountain Fairy area) → mirror →
     // Lower West LW DM (Old Man Cave East, Spectacle Rock Cave, Old Man House, etc.).
-    if (hasMirror && found.indexOf('Lower West Dark Death Mountain') !== -1 &&
+    if (!isInverted && hasMirror && found.indexOf('Lower West Dark Death Mountain') !== -1 &&
         found.indexOf('Lower West Death Mountain') === -1) {
       found.push('Lower West Death Mountain');
       if (isInverted && found.indexOf('Inverted Lower West Death Mountain') === -1) found.push('Inverted Lower West Death Mountain');
@@ -4654,7 +4660,7 @@ window._applyInvertedDungeons(_inverted);
     // puts you on the EAST side of Upper LW DM — Paradox Cave Top, Hookshot Cave area.
     // Required for connectors to HCBE, GT, Superbunny Cave Top, Turtle Rock, etc. to
     // correctly unlock Upper East LW DM entrance markers via the synth region system.
-    if (hasMirror && found.indexOf('Upper Dark Death Mountain') !== -1 &&
+    if (!isInverted && hasMirror && found.indexOf('Upper Dark Death Mountain') !== -1 &&
         found.indexOf('Upper East Death Mountain') === -1) {
       found.push('Upper East Death Mountain');
       if (isInverted && found.indexOf('Inverted Upper East Death Mountain') === -1) found.push('Inverted Upper East Death Mountain');
